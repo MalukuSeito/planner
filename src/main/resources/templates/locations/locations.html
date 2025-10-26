@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Locations</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <script type="text/javascript" th:src="@{/webjars/htmx.org/dist/htmx.min.js}"></script>
+    <link rel="stylesheet" href="../static/css/index.css" th:href="@{/css/index.css}">
+</head>
+<body class="m-0 p-0 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-300 [&_input,select,textarea]:dark:bg-gray-800 [&_input,select,textarea]:dark:text-gray-200 [&_input,select,textarea]:border-1 [&_input,select,textarea]:border-gray-700 [&_label>input,label>textarea,label>select]:border-0 [&_label]:border-1 [&_label]:border-gray-700 [&_label]:p-1 [&_label>span]:text-xs [&_label>span]:font-bold [&_label>span]:block [&_label>span]:mb-1 [&_label:dark:border-gray-300 [&_label]:rounded">
+    <header th:replace="~{fragments/header :: header('Locations')}"></header>
+    <main class="md:mx-4 mt-6 xl:mx-auto w-max [&_label_*]:w-[calc(100%_-_var(--spacing))] [&>div>*]:p-2 [&>div>*]:bg-amber-300 [&>div>*]:border-1 [&>div>*]:rounded [&>div>*]:border-amber-800 [&>div>*]:text-amber-700 [&>div>details>summary]:font-bold [&>div>details>a]:hover:text-amber-600 [&>div>details>a]:text-amber-700 [&>div>details>a]:active:text-amber-700 [&>div>*]:mt-4 [&>div>details>form]:float-end">
+        <h1 th:text="#{location.title}">Locations</h1>
+        <form th:action="@{/locations}" method="get">
+            <input type="text" th:name="search" th:value="${search}">
+            <input type="submit" value="Search" th:value="#{location.search}">
+        </form>
+        <div id="locations">
+            <!--/*@thymesVar id="location" type="org.gdakon.dispatch.domain.location.Location"*/-->
+            <th:block th:each="location: ${locations}">
+            <th:block th:if="${edit}!=${location.id.id.toString()}">
+            <details th:id="${location.id.id}">
+                <summary th:text="${location.name.value}">Name</summary>
+                <p th:text="${location.position.value}"></p>
+                <a th:href="@{/locations/{id}(id=${location.id.id}, search=${search})}" th:text="#{location.edit}">Edit</a>
+                <form method="post" th:action="@{/locations/{id}/delete(id=${location.id.id})}">
+                    <input type="submit" name="delete" th:value="#{location.delete}">
+                </form>
+            </details>
+            </th:block>
+            <th:block th:if="${edit}==${location.id.id.toString()}">
+            <div th:id="${location.id.id}">
+                <form th:action="@{/locations/{id}(id=${location.id.id}, search=${search})}" method="post">
+                    <label class="block mb-2">
+                        <div th:text="#{location.name}"></div>
+                        <input type="text" name="name" th:placeholder="#{location.name.placeholder}" th:value="${location.name.value}">
+                    </label>
+                    <label class="block mb-2">
+                        <div th:text="#{location.position}"></div>
+                        <input type="text" name="position" th:placeholder="#{location.position.placeholder}" th:value="${location.position.value}">
+                    </label>
+                    <input type="submit" name="save" th:value="#{location.edit.button}">
+                </form>
+            </div>
+            </th:block>
+            </th:block>
+        </div>
+        <h2 th:text="#{location.add}">Add Location</h2>
+        <form th:action="@{/locations}" method="post">
+            <label class="block mb-2">
+                <div th:text="#{location.name}"></div>
+                <input type="text" name="name" th:placeholder="#{location.name.placeholder}">
+            </label>
+            <label class="block mb-2">
+                <div th:text="#{location.position}"></div>
+                <input type="text" name="position" th:placeholder="#{location.position.placeholder}">
+            </label>
+            <input type="submit" name="add" th:value="#{location.add.button}">
+        </form>
+    </main>
+</body>
+</html>

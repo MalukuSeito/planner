@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: dispatch
+  server:
+    tomcat:
+      uri-encoding: UTF-8
+  messages:
+    encoding: UTF-8
+  thymeleaf:
+    mode: HTML5
+    encoding: UTF-8
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+---
+data:
+  locations: location.txt
+  shifts: shifts.txt
+spring:
+  thymeleaf: # Thymeleaf
+    cache: false
+    mode: HTML
+    encoding: UTF-8
+    prefix: file:src/main/resources/templates/
+  config:
+    activate:
+      on-profile: default
+  web:
+    resources:
+      static-locations: file:src/main/resources/static/, file:src/main/resources/, file:tailwindcss/dist, classpath:/META-INF/resources/, classpath:/resources/, classpath:/static/, classpath:/public/
+      chain:
+        cache: false
+      cache:
+        period: 0

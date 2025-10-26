@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shifts</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <script type="text/javascript" th:src="@{/webjars/htmx.org/dist/htmx.min.js}"></script>
+    <link rel="stylesheet" href="../../../../../tailwindcss/dist/static/css/index.css" th:href="@{/css/index.css}">
+    <style>
+        .calendar-grid {
+            background-image: url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 2400' preserveAspectRatio='none'>\
+<g stroke='%23cccccc' stroke-width='2' stroke-linecap='round' stroke-dasharray='1,8' vector-effect='non-scaling-stroke'>\
+<line x1='0' x2='1000' y1='100'  y2='100'  />\
+<line x1='0' x2='1000' y1='200'  y2='200'  />\
+<line x1='0' x2='1000' y1='300'  y2='300'  />\
+<line x1='0' x2='1000' y1='400'  y2='400'  />\
+<line x1='0' x2='1000' y1='500'  y2='500'  />\
+<line x1='0' x2='1000' y1='600'  y2='600'  />\
+<line x1='0' x2='1000' y1='700'  y2='700'  />\
+<line x1='0' x2='1000' y1='800'  y2='800'  />\
+<line x1='0' x2='1000' y1='900'  y2='900'  />\
+<line x1='0' x2='1000' y1='1000' y2='1000' />\
+<line x1='0' x2='1000' y1='1100' y2='1100' />\
+<line x1='0' x2='1000' y1='1200' y2='1200' />\
+<line x1='0' x2='1000' y1='1300' y2='1300' />\
+<line x1='0' x2='1000' y1='1400' y2='1400' />\
+<line x1='0' x2='1000' y1='1500' y2='1500' />\
+<line x1='0' x2='1000' y1='1600' y2='1600' />\
+<line x1='0' x2='1000' y1='1700' y2='1700' />\
+<line x1='0' x2='1000' y1='1800' y2='1800' />\
+<line x1='0' x2='1000' y1='1900' y2='1900' />\
+<line x1='0' x2='1000' y1='2000' y2='2000' />\
+<line x1='0' x2='1000' y1='2100' y2='2100' />\
+<line x1='0' x2='1000' y1='2200' y2='2200' />\
+<line x1='0' x2='1000' y1='2300' y2='2300' />\
+</g></svg>");
+            background-repeat: repeat-x;
+            background-size: 300px 100%;
+        }
+    </style>
+</head>
+<body>
+    <h1 th:text="#{shift.title}">Shifts</h1>
+    <form th:action="@{/calendar}" method="get" hx-boost="true" hx-target="#shifts" hx-swap="outerHTML" hx-replace-url="true">
+        <input type="text" th:name="search" th:value="${search}" hx-trigger="keyup change delay:100" th:hx-get="@{/calendar}">
+        <input type="submit" value="Search" th:value="#{shift.search}">
+    </form>
+    <div th:fragment="list" id="shifts" class="flex-row flex gap-x-1">
+        <th:block th:each="days: ${shifts}">
+        <div th:id="|day${days.key.toEpochDay()}|" th:style="|order: ${days.key.toEpochDay()}|">
+           <h3 th:text="${days.key}">01.10.25</h3>
+           <div class="calendar-grid grid grid-cols-[50px] grid-flow-col-dense auto-cols-auto grid-rows-96 gap-x-1 gap-y-0.5 bg-amber-100">
+               <div th:each="i : ${#numbers.sequence(0, 23)}" class="text-right text-gray-700 font-mono text-sm" th:style="|grid-row: ${i*4+1} / span 4|">
+                    <span th:text="${#numbers.formatInteger(i, 2)}"></span><span class="text-gray-500">:</span><span>00</span>
+               </div>
+               <div class="text-xs font-bold dark:bg-amber-900 dark:border-amber-700 bg-amber-200 rounded border-1 border-amber-500 truncate">amber</div>
+               <div class="text-xs font-bold dark:bg-blue-900 dark:border-blue-700 bg-blue-200 rounded border-1 border-blue-500 truncate">blue</div>
+               <div class="text-xs font-bold dark:bg-cyan-900 dark:border-cyan-700 bg-cyan-200 rounded border-1 border-cyan-500 truncate">cyan</div>
+               <div class="text-xs font-bold dark:bg-emerald-900 dark:border-emerald-700 bg-emerald-200 rounded border-1 border-emerald-500 truncate">emerald</div>
+               <div class="text-xs font-bold dark:bg-fuchsia-900 dark:border-fuchsia-700 bg-fuchsia-200 rounded border-1 border-fuchsia-500 truncate">fuchsia</div>
+               <div class="text-xs font-bold dark:bg-green-900 dark:border-green-700 bg-green-200 rounded border-1 border-green-500 truncate">green</div>
+               <div class="text-xs font-bold dark:bg-indigo-900 dark:border-indigo-700 bg-indigo-200 rounded border-1 border-indigo-500 truncate">indigo</div>
+               <div class="text-xs font-bold dark:bg-lime-900 dark:border-lime-700 bg-lime-200 rounded border-1 border-lime-500 truncate">lime</div>
+               <div class="text-xs font-bold dark:bg-orange-900 dark:border-orange-700 bg-orange-200 rounded border-1 border-orange-500 truncate">orange</div>
+               <div class="text-xs font-bold dark:bg-pink-900 dark:border-pink-700 bg-pink-200 rounded border-1 border-pink-500 truncate">pink</div>
+               <div class="text-xs font-bold dark:bg-red-900 dark:border-red-700 bg-red-200 rounded border-1 border-red-500 truncate">red</div>
+               <div class="text-xs font-bold dark:bg-rose-900 dark:border-rose-700 bg-rose-200 rounded border-1 border-rose-500 truncate">rose</div>
+               <div class="text-xs font-bold dark:bg-sky-900 dark:border-sky-700 bg-sky-200 rounded border-1 border-sky-500 truncate">sky</div>
+               <div class="text-xs font-bold dark:bg-slate-900 dark:border-slate-700 bg-slate-200 rounded border-1 border-slate-500 truncate">slate</div>
+               <div class="text-xs font-bold dark:bg-stone-900 dark:border-stone-700 bg-stone-200 rounded border-1 border-stone-500 truncate">stone</div>
+               <div class="text-xs font-bold dark:bg-teal-900 dark:border-teal-700 bg-teal-200 rounded border-1 border-teal-500 truncate">teal</div>
+               <div class="text-xs font-bold dark:bg-violet-900 dark:border-violet-700 bg-violet-200 rounded border-1 border-violet-500 truncate">violet</div>
+               <div class="text-xs font-bold dark:bg-yellow-900 dark:border-yellow-700 bg-yellow-200 rounded border-1 border-yellow-500 truncate">yellow</div>
+               <div class="text-xs font-bold dark:bg-zinc-900 dark:border-zinc-700 bg-zinc-200 rounded border-1 border-zinc-500 truncate">zinc</div>
+
+           <div class="text-xs font-bold p-0.5 dark:bg-amber-950 dark:border-amber-800 bg-amber-100 rounded border-1 border-amber-200 truncate text-gray-400 dark:text-gray-700">amber</div>
+               <div class="text-xs font-bold dark:bg-blue-950 dark:border-blue-800 bg-blue-100 rounded border-1 border-blue-200 truncate">blue</div>
+               <div class="text-xs font-bold dark:bg-cyan-950 dark:border-cyan-800 bg-cyan-100 rounded border-1 border-cyan-200 truncate">cyan</div>
+               <div class="text-xs font-bold dark:bg-emerald-950 dark:border-emerald-800 bg-emerald-100 rounded border-1 border-emerald-200 truncate">emerald</div>
+               <div class="text-xs font-bold dark:bg-fuchsia-950 dark:border-fuchsia-800 bg-fuchsia-100 rounded border-1 border-fuchsia-200 truncate">fuchsia</div>
+               <div class="text-xs font-bold dark:bg-green-950 dark:border-green-800 bg-green-100 rounded border-1 border-green-200 truncate">green</div>
+               <div class="text-xs font-bold dark:bg-indigo-950 dark:border-indigo-800 bg-indigo-100 rounded border-1 border-indigo-200 truncate">indigo</div>
+               <div class="text-xs font-bold dark:bg-lime-950 dark:border-lime-800 bg-lime-100 rounded border-1 border-lime-200 truncate">lime</div>
+               <div class="text-xs font-bold dark:bg-orange-950 dark:border-orange-800 bg-orange-100 rounded border-1 border-orange-200 truncate">orange</div>
+               <div class="text-xs font-bold dark:bg-pink-950 dark:border-pink-800 bg-pink-100 rounded border-1 border-pink-200 truncate">pink</div>
+               <div class="text-xs font-bold dark:bg-red-950 dark:border-red-800 bg-red-100 rounded border-1 border-red-200 truncate">red</div>
+               <div class="text-xs font-bold dark:bg-rose-950 dark:border-rose-800 bg-rose-100 rounded border-1 border-rose-200 truncate">rose</div>
+               <div class="text-xs font-bold dark:bg-sky-950 dark:border-sky-800 bg-sky-100 rounded border-1 border-sky-200 truncate">sky</div>
+               <div class="text-xs font-bold dark:bg-slate-950 dark:border-slate-800 bg-slate-100 rounded border-1 border-slate-200 truncate">slate</div>
+               <div class="text-xs font-bold dark:bg-stone-950 dark:border-stone-800 bg-stone-100 rounded border-1 border-stone-200 truncate">stone</div>
+               <div class="text-xs font-bold dark:bg-teal-950 dark:border-teal-800 bg-teal-100 rounded border-1 border-teal-200 truncate">teal</div>
+               <div class="text-xs font-bold dark:bg-violet-950 dark:border-violet-800 bg-violet-100 rounded border-1 border-violet-200 truncate">violet</div>
+               <div class="text-xs font-bold dark:bg-yellow-950 dark:border-yellow-800 bg-yellow-100 rounded border-1 border-yellow-200 truncate">yellow</div>
+               <div class="text-xs font-bold dark:bg-zinc-950 dark:border-zinc-800 bg-zinc-100 rounded border-1 border-zinc-200 truncate">zinc</div>
+
+           </div>
+        </div>
+        </th:block>
+    </div>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shifts</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <script type="text/javascript" th:src="@{/webjars/htmx.org/dist/htmx.min.js}"></script>
+    <link rel="stylesheet" href="../static/css/index.css" th:href="@{/css/index.css}">
+    <style>
+        .calendar-grid {
+            background-repeat: repeat-x;
+            background-size: 300px 100%;
+        }
+    </style>
+</head>
+<body class="m-0 p-0 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-300 [&_input,select,textarea]:dark:bg-gray-800 [&_input,select,textarea]:dark:text-gray-200 [&_input,select,textarea]:border-1 [&_input,select,textarea]:border-gray-700 [&_label>input,label>textarea,label>select]:border-0 [&_label]:border-1 [&_label]:border-gray-700 [&_label]:p-1 [&_label>span]:text-xs [&_label>span]:font-bold [&_label>span]:block [&_label>span]:mb-1 [&_label:dark:border-gray-300 [&_label]:rounded">
+    <header th:replace="~{fragments/header :: header('Calendar')}"></header>
+    <dialog class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-300" closedby="any" id="dialog" th:open="${edit != null ? 'open' : null}">
+        <th:block th:if="${edit}">
+        <form th:action="@{/calendar/{id}(id=${edit.id.id}, search=${search})}" method="post">
+            <label class="block mb-2">
+                <div th:text="#{shift.name}"></div>
+                <input type="text" name="name" th:placeholder="#{shift.name.placeholder}" th:value="${edit.name.value}">
+            </label>
+            <label class="block mb-2">
+                <div th:text="#{shift.description}"></div>
+                <textarea rows="4" name="description" th:placeholder="#{shift.description.placeholder}" th:text="${edit.description.value}"></textarea>
+            </label>
+            <label class="block mb-2">
+                <div th:text="#{shift.day}">Day</div>
+                <input type="date" name="day" th:value="${edit.day().value()}">
+            </label>
+            <label class="block mb-2">
+                <div th:text="#{shift.time}">Start Time</div>
+                <input type="time" name="start" th:value="${edit.start().value()}">
+            </label>
+            <label class="block mb-2">
+                <div th:text="#{shift.duration}">Duration</div>
+                <input type="number" step="0.25" min="0.25" max="24" name="duration" th:value="${edit.duration().value().toMinutes()/60.0}">
+            </label>
+            <label class="block mb-2">
+                <div th:text="#{shift.location}">Location</div>
+                <select name="location">
+                    <option value="">--</option>
+                    <option th:each="location: ${locations}" th:selected="${edit.location().id()}==${location.id()}" th:text="${location.name().value()}" th:value="${location.id().id().toString()}">Location</option>
+                </select>
+            </label>
+            <div class="flex flex-row">
+            <input type="submit" name="close" th:value="#{shift.abort.button}" formmethod="get" th:formaction="@{/calendar(search=${search})}">
+            <input type="submit" name="delete" th:value="#{shift.delete}" th:formaction="@{/calendar/{id}/delete(id=${edit.id.id},search=${search})}">
+            <input type="submit" name="save" th:value="#{shift.edit.button}">
+            </div>
+        </form>
+        </th:block>
+    </dialog>
+    <main class="md:mx-4 mt-6 xl:mx-auto">
+        <form class="flex flex-row justify-center items-center" th:action="@{/calendar}" method="get">
+            <input type="text" th:name="search" th:value="${search}">
+            <input type="submit" value="Search" th:value="#{shift.search}">
+        </form>
+        <div id="shifts" class="flex-row flex gap-x-1 flex-wrap justify-center">
+            <th:block th:each="days: ${shifts}">
+            <div th:with="maxHour=28" class="flex flex-col" th:id="|day${days.key.toEpochDay()}|" th:style="|order: ${days.key.toEpochDay()}|">
+                <h3 class="truncate self-center" th:text="|${#temporals.dayOfWeekName(days.key)}, ${#temporals.format(days.key)}|">01.10.25</h3>
+                <div th:styleappend="| grid-template-rows: repeat(${(maxHour+1)*4},minmax(4px,1fr));|" th:with="url=@{/calendarBackground/{maxHour}(maxHour=${maxHour})}" th:style="|background-image: url(${url});|" class="calendar-grid grid grid-cols-[50px] grid-flow-col-dense auto-cols-auto grid-rows-[repeat(96,minmax(4px,1fr))] gap-x-1 gap-y-0.5 bg-gray-100 dark:bg-gray-800">
+                    <div th:each="i : ${#numbers.sequence(0, maxHour)}" class="text-right text-gray-700 font-mono text-sm" th:style="|grid-row: ${i*4+1} / span 4|">
+                        <span th:text="${#numbers.formatInteger(i%24, 2)}"></span><span class="text-gray-500">:</span><span>00</span>
+                    </div>
+                    <th:block th:each="shift: ${days.value}">
+                    <a th:with="f=${found.contains(shift.id())},color=${colors[(shift.name().value().hashCode()%16+16)%16]}"
+                        th:id="|entry${shift.id().id()}|"
+                        th:href="@{/calendar/{id}(id=${shift.id.id}, search=${search})}"
+                        class="no-underline text-gray-900 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-200 text-xs rounded border-1 truncate block"
+                        th:title="|${shift.name().value()}: ${shift.start().value()}-${shift.start().value().plus(shift.duration().value())} @${shift.location.name.value}|"
+                        th:classappend="|${shift.duration().value().toMinutes() <= 45 ? shift.duration().value().toMinutes() <= 30 ? shift.duration().value().toMinutes() <= 15 ? 'text-[0.125rem] ': 'text-[0.375rem] ': 'text-[0.65rem]' : ''} ${shift.duration().value().toHours() > 0 ? 'p-0.5' : 'px-0.5'} dark:bg-${color}-${f?'900':'950'} dark:border-${color}-${f?'700':'800'} bg-${color}-${f?'200':'100'} border-${color}-${f?'500':'200'}${f?'':' text-gray-400 dark:text-gray-700'}|"
+                        th:style="|grid-row: ${shift.start().value().toSecondOfDay()/60/15+1} / span ${shift.duration().value().toMinutes()/15} |">
+                        <th:block th:if="${shift.duration().value().toMinutes()} > 15">
+                        <span class="font-bold" th:text="${shift.name.value}">Name</span>
+                        <br th:if="${shift.duration().value().toHours() > 1}">
+                        <span th:text="${shift.start().value()}">10:00</span> - <span th:text="${shift.start().value().plus(shift.duration().value())}">11:00</span>
+                        <br th:if="${shift.duration().value().toHours() > 2}">
+                        <span class="italic" th:text="${shift.location().name().value()}"></span>
+                        </th:block>
+                   </a>
+                   </th:block>
+                </div>
+            </div>
+            </th:block>
+        </div>
+        <form th:action="@{/calendar(search=${search})}" method="post" class="mt-4 flex flex-row gap-x-3 items-stretch justify-center flex-wrap">
+            <label class="block mb-2">
+                <span th:text="#{shift.name}">Name:</span>
+                <input id="addName" type="text" name="name" th:placeholder="#{shift.name.placeholder}">
+            </label>
+            <label class="block mb-2">
+                <span th:text="#{shift.description}">Description:</span>
+                <textarea id="addDesc" rows="4" name="description" th:placeholder="#{shift.description.placeholder}"></textarea>
+            </label>
+            <label class="block mb-2">
+                <span th:text="#{shift.day}">Day</span>
+                <input id="addDay" class="" type="date" name="day">
+            </label>
+            <label class="block mb-2">
+                <span th:text="#{shift.time}">Start Time</span>
+                <input id="addTime" type="time" name="start">
+            </label>
+            <label class="block mb-2">
+                <span th:text="#{shift.duration}">Duration</span>
+                <input id="addNumber" type="number" step="0.25" min="0.25" max="24" name="duration">
+            </label>
+            <label class="block mb-2">
+                <span th:text="#{shift.location}">Location</span>
+                <select id="addLocation" name="location">
+                    <option value="">--</option>
+                    <option th:each="location: ${locations}" th:text="${location.name().value()}" th:value="${location.id().id().toString()}">Location</option>
+                </select>
+            </label>
+            <div class="basis-full text-center">
+                <input class="w-full max-w-48" type="submit" name="add" th:value="#{shift.add.button}">
+            </div>
+        </form>
+    </main>
+</body>
+</html>

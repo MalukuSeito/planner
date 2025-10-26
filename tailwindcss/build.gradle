@@ -1,0 +1,42 @@
+
+plugins {
+    id 'com.github.node-gradle.node' version '7.0.1'
+}
+
+tasks.register('clean_node_modules', Delete) {
+    group = 'node'
+    delete 'components' + File.separator + 'node_modules'
+}
+
+tasks.register('clean_tailwindcss', Delete) {
+    group = 'node'
+    delete 'components' + File.separator + 'dist'
+}
+
+tasks.register('clean') {
+    dependsOn('clean_node_modules', 'clean_tailwindcss')
+}
+
+tasks.register('install_node_modules') {
+    group = 'node'
+    dependsOn('npmInstall')
+
+    outputs.cacheIf { true }
+
+    inputs.files("package.json", "package-lock.json")
+            .withPropertyName("configFiles")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+
+    outputs.dir(file('node_modules'))
+            .withPropertyName('package_dir')
+}
+
+tasks.register('build') {
+    dependsOn('build_tailwindcss')
+}
+
+tasks.register('build_tailwindcss', NpmTask) {
+    args = ['run', 'build']
+    group = 'node'
+    dependsOn('install_node_modules')
+}

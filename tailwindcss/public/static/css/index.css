@@ -1,0 +1,8 @@
+
+@config "../../../tailwind.config.js";
+
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
+
+@theme inline {
+}

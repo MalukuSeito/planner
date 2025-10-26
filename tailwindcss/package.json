@@ -1,0 +1,13 @@
+{
+  "name": "vite-starter",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tailwindcss --watch -i public/static/css/index.css -o dist/static/css/index.css",
+    "build": "tailwindcss -i public/static/css/index.css -o dist/static/css/index.css"
+  },
+  "dependencies": {
+    "@tailwindcss/cli": "^4.1.13"
+  }
+}
