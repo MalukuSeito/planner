@@ -6,17 +6,25 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <script type="text/javascript" th:src="@{/webjars/htmx.org/dist/htmx.min.js}"></script>
-    <link rel="stylesheet" href="../static/css/index.css" th:href="@{/css/index.css}">
+    <link rel="stylesheet" href="../../static/css/index.css" th:href="@{/css/index.css}">
+    <style>
+        .htmx-request {
+            opacity: 0.5;
+        }
+    </style>
 </head>
 <body class="m-0 p-0 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-300 [&_input,select,textarea]:dark:bg-gray-800 [&_input,select,textarea]:dark:text-gray-200 [&_input,select,textarea]:border-1 [&_input,select,textarea]:border-gray-700 [&_label>input,label>textarea,label>select]:border-0 [&_label]:border-1 [&_label]:border-gray-700 [&_label]:p-1 [&_label>span]:text-xs [&_label>span]:font-bold [&_label>span]:block [&_label>span]:mb-1 [&_label:dark:border-gray-300 [&_label]:rounded">
     <header th:replace="~{fragments/header :: header('Locations')}"></header>
     <main class="md:mx-4 mt-6 xl:mx-auto w-max [&_label_*]:w-[calc(100%_-_var(--spacing))] [&>div>*]:p-2 [&>div>*]:bg-amber-300 [&>div>*]:border-1 [&>div>*]:rounded [&>div>*]:border-amber-800 [&>div>*]:text-amber-700 [&>div>details>summary]:font-bold [&>div>details>a]:hover:text-amber-600 [&>div>details>a]:text-amber-700 [&>div>details>a]:active:text-amber-700 [&>div>*]:mt-4 [&>div>details>form]:float-end">
         <h1 th:text="#{location.title}">Locations</h1>
-        <form th:action="@{/locations}" method="get">
-            <input type="text" th:name="search" th:value="${search}">
+        <form th:action="@{/locations}" method="get" hx-boost="true"
+                hx-include="[name='name'],[name='position']"
+              hx-target="#locations" hx-swap="outerHTML" hx-indicator="#locations">
+            <input type="text" th:name="search" th:value="${search}" th:hx-get="@{/locations}"
+                   hx-trigger="keyup delay:500ms" hx-replace-url="true">
             <input type="submit" value="Search" th:value="#{location.search}">
         </form>
-        <div id="locations">
+        <div id="locations" th:fragment="entries">
             <!--/*@thymesVar id="location" type="org.gdakon.dispatch.domain.location.Location"*/-->
             <th:block th:each="location: ${locations}">
             <th:block th:if="${edit}!=${location.id.id.toString()}">
@@ -47,14 +55,14 @@
             </th:block>
         </div>
         <h2 th:text="#{location.add}">Add Location</h2>
-        <form th:action="@{/locations}" method="post">
+        <form id="addForm" hx-swap-oob="true" th:fragment="addForm" th:action="@{/locations(search=${search})}" method="post">
             <label class="block mb-2">
                 <div th:text="#{location.name}"></div>
-                <input type="text" name="name" th:placeholder="#{location.name.placeholder}">
+                <input th:value="${name}" type="text" name="name" th:placeholder="#{location.name.placeholder}">
             </label>
             <label class="block mb-2">
                 <div th:text="#{location.position}"></div>
-                <input type="text" name="position" th:placeholder="#{location.position.placeholder}">
+                <input th:value="${position}" type="text" name="position" th:placeholder="#{location.position.placeholder}">
             </label>
             <input type="submit" name="add" th:value="#{location.add.button}">
         </form>
